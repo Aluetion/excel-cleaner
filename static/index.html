@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel Cleaner — AI Data Enrichment | Tech Guys AI</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">⚡</div>
+    <div>
+      <h1>Excel Cleaner <span style="color:var(--text-muted);font-weight:400">by Tech Guys AI</span></h1>
+      <p>Upload messy CSV/Excel → clean it → fill missing data via SearXNG → download</p>
+    </div>
+    <div class="badge">🔍 Powered by SearXNG · Zero API cost</div>
+  </header>
+
+  <!-- Alert area -->
+  <div id="alert-box"></div>
+
+  <!-- STEP 1: Upload -->
+  <div id="upload-section" class="card">
+    <h2><span class="step-num">1</span> Upload Your File</h2>
+    <div id="drop-zone">
+      <div class="icon">📂</div>
+      <p>Drag &amp; drop a <strong>CSV</strong> or <strong>Excel (.xlsx)</strong> file here</p>
+      <p style="margin-top:6px;font-size:12px">or <strong>click to browse</strong></p>
+    </div>
+    <input type="file" id="file-input" accept=".csv,.xlsx,.xls" />
+  </div>
+
+  <!-- STEP 2: Preview -->
+  <div id="preview-section" class="card hidden">
+    <h2><span class="step-num">2</span> Preview</h2>
+
+    <div class="stats">
+      <div class="stat-chip"><span>File: </span><strong id="file-name">—</strong></div>
+      <div class="stat-chip"><span>Rows: </span><strong id="total-rows">—</strong></div>
+      <div class="stat-chip"><span>Empty cells: </span><strong id="empty-cells">—</strong></div>
+    </div>
+
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">
+      Showing first 10 rows. 
+      <span style="color:var(--danger)">■</span> empty cells &nbsp;
+      <span style="color:var(--ai-fill-text)">■</span> AI-filled cells
+    </div>
+
+    <div class="table-wrap" id="table-wrap"></div>
+  </div>
+
+  <!-- STEP 3: Actions -->
+  <div id="action-section" class="card hidden">
+    <h2><span class="step-num">3</span> Clean &amp; Enrich</h2>
+
+    <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px">
+      <strong style="color:var(--text)">Clean</strong> strips whitespace, fixes capitalization, and standardizes phone/email formats.<br>
+      <strong style="color:var(--text)">Fill</strong> uses SearXNG to search for missing emails, phones, and addresses — one row at a time.
+    </p>
+
+    <div id="progress-wrap" class="hidden">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div id="progress-label"></div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-primary" id="btn-clean">🧹 Clean Data</button>
+      <button class="btn btn-warning" id="btn-fill">🔍 Fill Missing Data</button>
+      <button class="btn btn-outline" id="btn-new-file">📂 New File</button>
+    </div>
+
+    <p style="font-size:11px;color:var(--text-muted);margin-top:12px">
+      💡 Tip: Run <em>Clean</em> first, then <em>Fill</em>. Fill uses SearXNG and adds a 1s delay per row to be respectful.
+    </p>
+  </div>
+
+  <!-- STEP 4: Download -->
+  <div id="download-section" class="card hidden">
+    <h2><span class="step-num">4</span> Download</h2>
+    <div class="download-group">
+      <label>Export as:</label>
+      <button class="btn btn-success" id="btn-dl-csv">⬇ Download CSV</button>
+      <button class="btn btn-success" id="btn-dl-xlsx">⬇ Download Excel (.xlsx)</button>
+    </div>
+    <p style="font-size:11px;color:var(--text-muted);margin-top:10px">
+      AI-filled cells include a <code>_source</code> column marked "AI-filled" so you know which values were enriched.
+    </p>
+  </div>
+
+  <!-- Footer / Pricing note -->
+  <div style="text-align:center;color:var(--text-muted);font-size:11px;margin-top:32px;padding-top:20px;border-top:1px solid var(--border)">
+    <strong style="color:var(--text)">Tech Guys AI · Excel Cleaner</strong><br>
+    Free tier: up to 50 rows &nbsp;·&nbsp; Pro $49/mo: unlimited &nbsp;·&nbsp; Agency $149/mo: API + white label<br>
+    Self-hosted SearXNG · Zero per-search cost · Your data stays yours
+  </div>
+
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
