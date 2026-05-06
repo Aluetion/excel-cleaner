@@ -14,6 +14,7 @@ const uploadSection = document.getElementById("upload-section");
 const previewSection= document.getElementById("preview-section");
 const actionSection = document.getElementById("action-section");
 const downloadSection=document.getElementById("download-section");
+const instructSection=document.getElementById("instruct-section");
 
 const fileNameEl    = document.getElementById("file-name");
 const totalRowsEl   = document.getElementById("total-rows");
@@ -67,6 +68,7 @@ async function uploadFile(file) {
     uploadSection.classList.add("hidden");
     previewSection.classList.remove("hidden");
     actionSection.classList.remove("hidden");
+    instructSection.classList.remove("hidden");
     downloadSection.classList.remove("hidden");
 
     showAlert("success", `✅ <strong>${data.filename}</strong> loaded — ${data.preview.total_rows} rows, ${data.preview.empty_cells.length} empty cells detected.`);
@@ -216,6 +218,7 @@ btnNewFile.addEventListener("click", async () => {
   uploadSection.classList.remove("hidden");
   previewSection.classList.add("hidden");
   actionSection.classList.add("hidden");
+  instructSection.classList.add("hidden");
   downloadSection.classList.add("hidden");
   alertBox.innerHTML = "";
   progressWrap.classList.add("hidden");
@@ -226,3 +229,36 @@ btnNewFile.addEventListener("click", async () => {
 function showAlert(type, html) {
   alertBox.innerHTML = `<div class="alert alert-${type}">${html}</div>`;
 }
+
+// ── Custom Instructions ───────────────────────────────────────────────────────
+document.getElementById("btn-instruct").addEventListener("click", async () => {
+  if (!sessionId) return;
+  const instructions = document.getElementById("instruct-input").value.trim();
+  if (!instructions) return showAlert("error", "Please describe what you'd like done.");
+  const btn = document.getElementById("btn-instruct");
+  const result = document.getElementById("instruct-result");
+  btn.textContent = "⏳ Working...";
+  btn.disabled = true;
+  result.innerHTML = "";
+  try {
+    const res = await fetch(`${API}/api/instruct/${sessionId}`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ instructions })
+    });
+    const data = await res.json();
+    if (data.status === "ok") {
+      renderTable(data.preview);
+      const list = data.changes.map(c => `<li>✓ ${c}</li>`).join("") || "<li>No changes needed</li>";
+      result.innerHTML = `<div style="color:#4ade80;margin-top:8px"><strong>Done!</strong><ul style="margin:6px 0 0 16px">${list}</ul></div>`;
+      showAlert("success", `Instructions applied — ${data.rows_after} rows remaining.`);
+    } else {
+      result.innerHTML = `<div style="color:#f87171">Error: ${data.detail || "Unknown error"}</div>`;
+    }
+  } catch (e) {
+    result.innerHTML = `<div style="color:#f87171">Error: ${e.message}</div>`;
+  } finally {
+    btn.textContent = "✨ Apply Instructions";
+    btn.disabled = false;
+  }
+});

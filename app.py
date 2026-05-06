@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
+from utils.ai_instructions import apply_custom_instructions
 from utils.cleaner import (
     clean_dataframe,
     find_missing_cells,
@@ -207,6 +208,27 @@ async def fill_missing(session_id: str):
         }) + "\n"
 
     return StreamingResponse(generate(), media_type="application/x-ndjson")
+
+
+@app.post("/api/instruct/{session_id}")
+async def apply_instructions(session_id: str, payload: dict):
+    """Apply plain-English custom instructions to the data."""
+    session = _sessions.get(session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    instructions = payload.get("instructions", "").strip()
+    if not instructions:
+        raise HTTPException(status_code=400, detail="No instructions provided")
+    df = session["df"].copy()
+    modified_df, changes = apply_custom_instructions(df, instructions)
+    session["df"] = modified_df
+    return {
+        "status": "ok",
+        "changes": changes,
+        "preview": _df_preview(modified_df),
+        "rows_before": len(df),
+        "rows_after": len(modified_df)
+    }
 
 
 @app.get("/api/download/{session_id}")

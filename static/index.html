@@ -79,6 +79,21 @@
     </p>
   </div>
 
+  <!-- STEP 3b: Custom Instructions -->
+  <div id="instruct-section" class="card hidden">
+    <h2><span class="step-num">✦</span> Custom Instructions <span style="font-size:0.7rem;color:var(--accent);font-weight:600;margin-left:8px">NEW</span></h2>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px">Tell us in plain English what you need done — we'll do it automatically.</p>
+    <textarea id="instruct-input" placeholder="Examples:
+• Remove duplicate rows by email
+• Split Full Name into First Name and Last Name
+• Capitalize all business names
+• Delete rows where phone number is blank
+• Validate all email addresses and flag invalid ones
+• Format all phone numbers as (XXX) XXX-XXXX" style="width:100%;height:120px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-family:inherit;font-size:0.9rem;resize:vertical;box-sizing:border-box"></textarea>
+    <button class="btn btn-primary" id="btn-instruct" style="margin-top:12px">✨ Apply Instructions</button>
+    <div id="instruct-result" style="margin-top:12px;font-size:0.88rem;color:var(--text-muted)"></div>
+  </div>
+
   <!-- STEP 4: Download -->
   <div id="download-section" class="card hidden">
     <h2><span class="step-num">4</span> Download</h2>
