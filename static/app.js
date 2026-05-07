@@ -262,3 +262,43 @@ document.getElementById("btn-instruct").addEventListener("click", async () => {
     btn.disabled = false;
   }
 });
+
+// ── CRM Export ────────────────────────────────────────────────────────────────
+['hubspot','airtable','sheets'].forEach(platform => {
+  const btn = document.getElementById(`btn-export-${platform}`);
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    if (!sessionId) return;
+    const labels = {hubspot:'HubSpot API key', airtable:'Airtable API key', sheets:'Google Sheets name'};
+    const key = prompt(`Enter your ${labels[platform]}:`);
+    if (!key) return;
+    btn.textContent = '⏳ Exporting...';
+    btn.disabled = true;
+    try {
+      const payload = { platform };
+      if (platform === 'hubspot') payload.api_key = key;
+      if (platform === 'airtable') {
+        payload.api_key = key;
+        payload.base_id = prompt('Airtable Base ID (starts with app):') || '';
+        payload.table_name = prompt('Table name:') || 'Contacts';
+      }
+      if (platform === 'sheets') payload.sheet_name = key;
+      const res = await fetch(`${API}/api/export/${sessionId}`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        showAlert('success', `Exported ${data.count} records to ${platform}. ${data.url ? '<a href="'+data.url+'" target="_blank">Open →</a>' : ''}`);
+      } else {
+        showAlert('error', data.message || 'Export failed');
+      }
+    } catch(e) {
+      showAlert('error', e.message);
+    } finally {
+      btn.textContent = {hubspot:'📊 HubSpot', airtable:'📊 Airtable', sheets:'📊 Google Sheets'}[platform];
+      btn.disabled = false;
+    }
+  });
+});

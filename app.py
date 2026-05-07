@@ -17,6 +17,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from utils.ai_instructions import apply_custom_instructions
+from utils.enrichment import enrich_row
+from utils.crm_export import export as crm_export
 from utils.cleaner import (
     clean_dataframe,
     find_missing_cells,
@@ -229,6 +231,46 @@ async def apply_instructions(session_id: str, payload: dict):
         "rows_before": len(df),
         "rows_after": len(modified_df)
     }
+
+
+@app.post("/api/enrich/{session_id}")
+async def enrich_data(session_id: str, payload: dict):
+    """Enrich missing data: find emails, company info, LinkedIn URLs."""
+    session = _sessions.get(session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    df = session["df"].copy()
+    mode = payload.get("mode", "auto")  # auto, email, company, website
+    enriched_count = 0
+    async def generate():
+        nonlocal enriched_count
+        for idx, row in df.iterrows():
+            row_dict = {str(k): str(v) if v else "" for k, v in row.items()}
+            try:
+                result = await enrich_row(row_dict)
+                for col, val in result.items():
+                    if val and (not df.at[idx, col] if col in df.columns else True):
+                        if col not in df.columns:
+                            df[col] = ""
+                        df.at[idx, col] = val
+                        enriched_count += 1
+            except Exception:
+                pass
+            yield json.dumps({"row": idx, "enriched": enriched_count}) + "\n"
+        session["df"] = df
+        yield json.dumps({"done": True, "total_enriched": enriched_count}) + "\n"
+    return StreamingResponse(generate(), media_type="application/x-ndjson")
+
+
+@app.post("/api/export/{session_id}")
+async def export_data(session_id: str, payload: dict):
+    """Export to HubSpot, Airtable, Google Sheets, or CSV."""
+    session = _sessions.get(session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    platform = payload.get("platform", "csv")
+    result = crm_export(session["df"], platform, **{k: v for k, v in payload.items() if k != "platform"})
+    return result
 
 
 @app.get("/api/download/{session_id}")
